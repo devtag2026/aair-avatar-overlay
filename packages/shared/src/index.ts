@@ -1,0 +1,1 @@
+export type PoJReceipt = { id: string; issuedAt: number; };

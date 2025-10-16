@@ -1,0 +1,19 @@
+{
+  "name": "aair-avatar-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@8.15.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "dependencies": {
+    "dotenv": "^8.2.0",
+    "node-fetch": "^3.3.2"
+  },
+  "scripts": {
+    "build": "node init && pnpm -r run build",
+    "dev": "node init && pnpm -r --parallel run dev",
+    "test": "pnpm -r run test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}

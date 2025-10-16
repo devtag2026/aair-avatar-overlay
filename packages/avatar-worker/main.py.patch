@@ -1,0 +1,36 @@
+--- a/worker/main.py
++++ b/worker/main.py
+@@
+-from adapters import storage, tts_local, media, watermark
++from adapters import storage, tts_local, media, watermark
++from adapters.xtts_adapter import XttsAdapter
++
++def has_wav2lip_weights():
++    import os
++    return os.path.exists(os.path.join(os.getcwd(), 'weights','wav2lip','Wav2Lip.pth'))
+@@
+-            text = job['text'] or "Greetings from AAE"
+-            # Offline render
+-            mp4_bytes, sha = render_demo(image_bytes, text)
++            text = job['text'] or "Greetings from AAE"
++            # Synthesize audio (XTTS or local)
++            xtts = XttsAdapter()
++            audio_bytes = xtts.synth(text)
++
++            if has_wav2lip_weights():
++                # Activate Wav2Lip path
++                from adapters.wav2lip_adapter import Wav2LipAdapter
++                import tempfile, hashlib
++                with tempfile.TemporaryDirectory() as td:
++                    imgp = os.path.join(td,'img.jpg'); open(imgp,'wb').write(image_bytes)
++                    wavp = os.path.join(td,'tts.wav'); open(wavp,'wb').write(audio_bytes)
++                    outp = os.path.join(td,'out.mp4')
++                    Wav2LipAdapter().infer(open(imgp,'rb').read(), open(wavp,'rb').read(), outp, fps=24)
++                    with open(outp,'rb') as f: mp4_bytes = f.read()
++                    sha = hashlib.sha256(mp4_bytes).hexdigest()
++            else:
++                # Offline fallback path
++                mp4_bytes, sha = render_demo(image_bytes, text)
+@@
+-            out_key = storage.put_object(S3_FINAL, mp4_bytes, "video/mp4")
++            out_key = storage.put_object(S3_FINAL, mp4_bytes, "video/mp4")
